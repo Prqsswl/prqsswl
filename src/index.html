@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>האמת המטורפת על OpenAI | הפלטפורמה המקיפה</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+</head>
+<body>
+    <div class="matrix-bg"></div>
+
+    <header>
+        <div class="logo">TRUTH<span class="highlight">AI</span></div>
+        <nav>
+            <a href="#hero">הסרטון</a>
+            <a href="#timeline">ציר הזמן</a>
+            <a href="#characters">הדמויות</a>
+            <a href="#theory">התיאוריה</a>
+            <a href="#chapters">המסע</a>
+            <a href="#game" class="game-btn">משחק גו</a>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section id="hero" class="hero-section">
+            <div class="container">
+                <h1 id="hero-title" class="glitch" data-text="האמת המטורפת על OpenAI">האמת המטורפת על OpenAI</h1>
+                <p id="hero-subtitle">מסע של 12 שעות אל נבכי הבינה המלאכותית</p>
+
+                <div class="video-container">
+                    <iframe id="main-video" width="100%" height="500" src="https://www.youtube.com/embed/dsDcQmJHwQc" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+            </div>
+        </section>
+
+        <!-- Timeline Section -->
+        <section id="timeline" class="section">
+            <div class="container">
+                <h2>ציר הזמן האינטראקטיבי <span class="year-highlight">2015-2025</span></h2>
+                <div class="timeline-container" id="timeline-render">
+                    <!-- JS will populate this -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Characters Section -->
+        <section id="characters" class="section dark-alt">
+            <div class="container">
+                <h2>השחקנים הראשיים</h2>
+                <div class="characters-grid" id="characters-render">
+                    <!-- JS will populate this -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Theory Section -->
+        <section id="theory" class="section theory-section">
+            <div class="container">
+                <div class="theory-box">
+                    <h2 class="glitch" data-text="רחוב הסנדלרים 2.0">רחוב הסנדלרים 2.0</h2>
+                    <h3>הקרטל הנסתר של ה-AI</h3>
+                    <div id="theory-content">
+                        <!-- JS will populate this -->
+                    </div>
+                    <div class="warning-sign">⚠️ אזהרה: תוכן זה משנה תודעה</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Journey / Chapters Section -->
+        <section id="chapters" class="section">
+            <div class="container">
+                <h2>המסע בן 10 הפרקים</h2>
+                <div class="chapters-list" id="chapters-render">
+                    <!-- JS will populate this -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Chat / Prompt Section -->
+        <section id="chat" class="section dark-alt">
+            <div class="container">
+                <h2>הפרומפט המרכזי</h2>
+                <div class="chat-interface">
+                    <div class="chat-header">
+                        <span class="dot red"></span>
+                        <span class="dot yellow"></span>
+                        <span class="dot green"></span>
+                        <span>TruthAI Terminal</span>
+                    </div>
+                    <div class="chat-window">
+                        <div class="message system">
+                            הסיפור של OpenAI הוא מיקרוקוסמוס של המתחים המהותיים שמגדירים את עידן הבינה המלאכותית...
+                        </div>
+                        <div class="message user-prompt" id="mega-prompt-text">
+                            <!-- Populated from JS -->
+                        </div>
+                    </div>
+                    <div class="chat-controls">
+                        <button id="copy-prompt-btn" class="action-btn"><i class="fas fa-copy"></i> העתק פרומפט לדיון</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Go Game Modal -->
+    <div id="go-game-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>גו מיני (7x7)</h2>
+            <div class="game-area">
+                <div id="go-board" class="go-board"></div>
+                <div class="game-info">
+                    <p>תורך: <span id="current-player">שחור</span></p>
+                    <button id="reset-game">משחק חדש</button>
+                    <p class="game-instructions">השתלט על יותר שטח מהיריב. הקף אבנים כדי ללכוד אותן.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>נוצר עבור המסע האינסופי להבנת הבינה המלאכותית | 2025</p>
+        </div>
+    </footer>
+
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

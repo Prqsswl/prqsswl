@@ -18,6 +18,9 @@ document.addEventListener('DOMContentLoaded', () => {
 function renderTimeline() {
     const container = document.getElementById('timeline-render');
     if (!container) return;
+
+    // Optimization: Use DocumentFragment to batch DOM updates and minimize reflows
+    const fragment = document.createDocumentFragment();
     siteData.timeline.forEach((item, index) => {
         const div = document.createElement('div');
         div.className = 'timeline-item';
@@ -26,13 +29,17 @@ function renderTimeline() {
             <h3 class="timeline-title">${item.title}</h3>
             <p>${item.description}</p>
         `;
-        container.appendChild(div);
+        fragment.appendChild(div);
     });
+    container.appendChild(fragment);
 }
 
 function renderCharacters() {
     const container = document.getElementById('characters-render');
     if (!container) return;
+
+    // Optimization: Use DocumentFragment to batch DOM updates
+    const fragment = document.createDocumentFragment();
     siteData.characters.forEach(char => {
         const div = document.createElement('div');
         div.className = 'char-card';
@@ -44,8 +51,9 @@ function renderCharacters() {
                 <p>${char.description}</p>
             </div>
         `;
-        container.appendChild(div);
+        fragment.appendChild(div);
     });
+    container.appendChild(fragment);
 }
 
 function renderTheory() {
@@ -62,6 +70,9 @@ function renderTheory() {
 function renderChapters() {
     const container = document.getElementById('chapters-render');
     if (!container) return;
+
+    // Optimization: Use DocumentFragment to batch DOM updates
+    const fragment = document.createDocumentFragment();
     siteData.chapters.forEach((chapter, index) => {
         const div = document.createElement('div');
         div.className = 'chapter-item';
@@ -69,8 +80,9 @@ function renderChapters() {
             <div class="chapter-title">${chapter.title}</div>
             <p>${chapter.content}</p>
         `;
-        container.appendChild(div);
+        fragment.appendChild(div);
     });
+    container.appendChild(fragment);
 }
 
 function renderPrompt() {

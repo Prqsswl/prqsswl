@@ -37,7 +37,7 @@ function renderCharacters() {
         const div = document.createElement('div');
         div.className = 'char-card';
         div.innerHTML = `
-            <div class="char-img" style="background-image: url('${char.image}')"></div>
+            <img class="char-img" src="${char.image}" alt="${char.name}" loading="lazy">
             <div class="char-content">
                 <div class="char-role">${char.role}</div>
                 <h3>${char.name}</h3>

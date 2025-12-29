@@ -125,32 +125,71 @@ function setupGoGame() {
         if (event.target == modal) modal.style.display = "none";
     }
 
+    // Optimization: Event Delegation
+    boardEl.addEventListener('click', (e) => {
+        const cell = e.target.closest('.cell');
+        if (cell) {
+            const r = parseInt(cell.dataset.r);
+            const c = parseInt(cell.dataset.c);
+            makeMove(r, c);
+        }
+    });
+
     resetBtn.onclick = initBoard;
 
     function initBoard() {
         boardState = Array(7).fill().map(() => Array(7).fill(null));
         currentPlayer = 'black';
         if (playerInfo) playerInfo.innerText = "שחור";
+
+        // Optimization: Create grid structure only if it doesn't exist
+        if (boardEl.children.length !== 49) {
+            createGrid();
+        }
+
         renderBoard();
     }
 
-    function renderBoard() {
+    function createGrid() {
         boardEl.innerHTML = '';
+        const fragment = document.createDocumentFragment();
         for (let r = 0; r < 7; r++) {
             for (let c = 0; c < 7; c++) {
                 const cell = document.createElement('div');
                 cell.className = 'cell';
                 cell.dataset.r = r;
                 cell.dataset.c = c;
+                fragment.appendChild(cell);
+            }
+        }
+        boardEl.appendChild(fragment);
+    }
 
-                if (boardState[r][c]) {
-                    const stone = document.createElement('div');
-                    stone.className = `stone ${boardState[r][c]}`;
-                    cell.appendChild(stone);
+    function renderBoard() {
+        const cells = boardEl.children;
+        for (let r = 0; r < 7; r++) {
+            for (let c = 0; c < 7; c++) {
+                const idx = r * 7 + c;
+                const cell = cells[idx];
+                const val = boardState[r][c];
+
+                // Optimization: Update DOM instead of recreating
+                let stone = cell.querySelector('.stone');
+
+                if (val) {
+                    if (!stone) {
+                        stone = document.createElement('div');
+                        cell.appendChild(stone);
+                    }
+                    // Only update class if changed
+                    if (stone.className !== `stone ${val}`) {
+                        stone.className = `stone ${val}`;
+                    }
+                } else {
+                    if (stone) {
+                        stone.remove();
+                    }
                 }
-
-                cell.addEventListener('click', () => makeMove(r, c));
-                boardEl.appendChild(cell);
             }
         }
     }

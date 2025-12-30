@@ -127,6 +127,41 @@ function setupGoGame() {
 
     resetBtn.onclick = initBoard;
 
+    // ⚡ Bolt: Create board once for performance (DOM recycling)
+    createBoardDOM();
+
+    function createBoardDOM() {
+        if (!boardEl || boardEl.children.length > 0) return;
+
+        boardEl.innerHTML = '';
+        const fragment = document.createDocumentFragment();
+        for (let r = 0; r < 7; r++) {
+            for (let c = 0; c < 7; c++) {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                cell.dataset.r = r;
+                cell.dataset.c = c;
+
+                const stone = document.createElement('div');
+                stone.className = 'stone';
+                stone.style.display = 'none';
+                cell.appendChild(stone);
+
+                fragment.appendChild(cell);
+            }
+        }
+        boardEl.appendChild(fragment);
+
+        // ⚡ Bolt: Event Delegation
+        boardEl.addEventListener('click', (e) => {
+            const cell = e.target.closest('.cell');
+            if (!cell) return;
+            const r = parseInt(cell.dataset.r);
+            const c = parseInt(cell.dataset.c);
+            makeMove(r, c);
+        });
+    }
+
     function initBoard() {
         boardState = Array(7).fill().map(() => Array(7).fill(null));
         currentPlayer = 'black';
@@ -135,22 +170,22 @@ function setupGoGame() {
     }
 
     function renderBoard() {
-        boardEl.innerHTML = '';
+        // ⚡ Bolt: Update classes instead of thrashing DOM
+        const cells = boardEl.children;
         for (let r = 0; r < 7; r++) {
             for (let c = 0; c < 7; c++) {
-                const cell = document.createElement('div');
-                cell.className = 'cell';
-                cell.dataset.r = r;
-                cell.dataset.c = c;
+                const idx = r * 7 + c;
+                const cell = cells[idx];
+                const stone = cell.firstElementChild;
+                const state = boardState[r][c];
 
-                if (boardState[r][c]) {
-                    const stone = document.createElement('div');
-                    stone.className = `stone ${boardState[r][c]}`;
-                    cell.appendChild(stone);
+                if (state) {
+                    stone.className = `stone ${state}`;
+                    stone.style.display = 'block';
+                } else {
+                    stone.style.display = 'none';
+                    stone.className = 'stone';
                 }
-
-                cell.addEventListener('click', () => makeMove(r, c));
-                boardEl.appendChild(cell);
             }
         }
     }

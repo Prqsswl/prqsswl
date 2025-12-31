@@ -1,0 +1,3 @@
+## 2025-12-31 - DOM Recycling in Interactive Grid
+**Learning:** In a raw static site without a virtual DOM framework, frequently destroying and recreating the entire DOM tree for an interactive grid (like a game board) causes unnecessary reflows and memory churn. Using DOM recycling (updating attributes/classes of existing elements) and event delegation (one listener on the container instead of N on children) is a high-impact, low-complexity optimization.
+**Action:** When working on grid-based interactive elements in vanilla JS, always prefer updating existing DOM nodes over `innerHTML` replacement, and implement event delegation to minimize listener overhead.

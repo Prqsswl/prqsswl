@@ -131,10 +131,16 @@ function setupGoGame() {
         boardState = Array(7).fill().map(() => Array(7).fill(null));
         currentPlayer = 'black';
         if (playerInfo) playerInfo.innerText = "שחור";
+
+        // Ensure DOM is created (only once)
+        if (boardEl.children.length !== 49) {
+            createBoardDOM();
+        }
+
         renderBoard();
     }
 
-    function renderBoard() {
+    function createBoardDOM() {
         boardEl.innerHTML = '';
         for (let r = 0; r < 7; r++) {
             for (let c = 0; c < 7; c++) {
@@ -142,15 +148,46 @@ function setupGoGame() {
                 cell.className = 'cell';
                 cell.dataset.r = r;
                 cell.dataset.c = c;
-
-                if (boardState[r][c]) {
-                    const stone = document.createElement('div');
-                    stone.className = `stone ${boardState[r][c]}`;
-                    cell.appendChild(stone);
-                }
-
-                cell.addEventListener('click', () => makeMove(r, c));
                 boardEl.appendChild(cell);
+            }
+        }
+        // Event delegation: one listener for the whole board
+        boardEl.addEventListener('click', handleBoardClick);
+    }
+
+    function handleBoardClick(e) {
+        const cell = e.target.closest('.cell');
+        if (!cell) return;
+
+        const r = parseInt(cell.dataset.r);
+        const c = parseInt(cell.dataset.c);
+        makeMove(r, c);
+    }
+
+    function renderBoard() {
+        // Efficient update: only modify classes/content, don't rebuild DOM
+        const cells = boardEl.children;
+        for (let i = 0; i < 49; i++) {
+            const cell = cells[i];
+            const r = parseInt(cell.dataset.r);
+            const c = parseInt(cell.dataset.c);
+            const val = boardState[r][c];
+
+            // Check if we need to update the stone
+            const existingStone = cell.firstElementChild;
+
+            if (val) {
+                if (!existingStone) {
+                    const stone = document.createElement('div');
+                    stone.className = `stone ${val}`;
+                    cell.appendChild(stone);
+                } else if (!existingStone.classList.contains(val)) {
+                    existingStone.className = `stone ${val}`;
+                }
+            } else {
+                if (existingStone) {
+                    existingStone.remove();
+                }
             }
         }
     }
@@ -215,10 +252,6 @@ function setupGoGame() {
 
             if (!isSuicide) {
                 // Execute move
-                // Note: calling makeMove again would trigger recursion, so we manually do it or refactor.
-                // Refactoring makeMove to split logic would be cleaner, but for now:
-                // We just call the logic block directly or simulate click?
-                // Let's copy logic to keep safe.
                 boardState[move.r][move.c] = 'white';
                 captured.forEach(pos => boardState[pos.r][pos.c] = null);
 

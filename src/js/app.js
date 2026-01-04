@@ -134,23 +134,51 @@ function setupGoGame() {
         renderBoard();
     }
 
+    // Use event delegation on the board container
+    boardEl.addEventListener('click', (e) => {
+        const cell = e.target.closest('.cell');
+        if (!cell) return;
+        const r = parseInt(cell.dataset.r);
+        const c = parseInt(cell.dataset.c);
+        makeMove(r, c);
+    });
+
     function renderBoard() {
-        boardEl.innerHTML = '';
+        // Initialize board only once (DOM recycling)
+        if (boardEl.children.length === 0) {
+            boardEl.innerHTML = ''; // Ensure clean slate
+            for (let r = 0; r < 7; r++) {
+                for (let c = 0; c < 7; c++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.dataset.r = r;
+                    cell.dataset.c = c;
+
+                    // Create persistent stone element
+                    const stone = document.createElement('div');
+                    stone.className = 'stone'; // Default class, hidden by CSS if no color? No, we handle visibility via classes.
+                    cell.appendChild(stone);
+
+                    boardEl.appendChild(cell);
+                }
+            }
+        }
+
+        // Update state of existing elements
         for (let r = 0; r < 7; r++) {
             for (let c = 0; c < 7; c++) {
-                const cell = document.createElement('div');
-                cell.className = 'cell';
-                cell.dataset.r = r;
-                cell.dataset.c = c;
+                const cell = boardEl.children[r * 7 + c];
+                const stone = cell.firstElementChild;
+                const state = boardState[r][c];
 
-                if (boardState[r][c]) {
-                    const stone = document.createElement('div');
-                    stone.className = `stone ${boardState[r][c]}`;
-                    cell.appendChild(stone);
+                // Reset and apply new state
+                stone.className = 'stone';
+                if (state) {
+                    stone.classList.add(state);
+                    stone.style.display = 'block'; // Ensure visible if occupied
+                } else {
+                    stone.style.display = 'none'; // Hide if empty
                 }
-
-                cell.addEventListener('click', () => makeMove(r, c));
-                boardEl.appendChild(cell);
             }
         }
     }

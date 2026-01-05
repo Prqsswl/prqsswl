@@ -460,6 +460,7 @@ h2::after {
 
 .stone.black { background: #000; background: radial-gradient(circle at 30% 30%, #444, #000); }
 .stone.white { background: #fff; background: radial-gradient(circle at 30% 30%, #fff, #ddd); }
+.stone.hidden { display: none; }
 
 /* Glitch Effect */
 .glitch {

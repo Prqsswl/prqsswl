@@ -115,27 +115,26 @@ function setupGoGame() {
     let boardState = []; // 7x7 board
     let currentPlayer = 'black';
 
+    // ⚡ Performance Optimization: Initialize board DOM once
+    initBoardDOM();
+    // ⚡ Performance Optimization: Use Event Delegation
+    boardEl.addEventListener('click', handleBoardClick);
+
     // Open/Close Modal
     btn.onclick = () => {
         modal.style.display = "flex";
-        initBoard();
+        resetGame();
     }
     span.onclick = () => modal.style.display = "none";
     window.onclick = (event) => {
         if (event.target == modal) modal.style.display = "none";
     }
 
-    resetBtn.onclick = initBoard;
+    resetBtn.onclick = resetGame;
 
-    function initBoard() {
-        boardState = Array(7).fill().map(() => Array(7).fill(null));
-        currentPlayer = 'black';
-        if (playerInfo) playerInfo.innerText = "שחור";
-        renderBoard();
-    }
+    function initBoardDOM() {
+        if (boardEl.children.length > 0) return;
 
-    function renderBoard() {
-        boardEl.innerHTML = '';
         for (let r = 0; r < 7; r++) {
             for (let c = 0; c < 7; c++) {
                 const cell = document.createElement('div');
@@ -143,16 +142,54 @@ function setupGoGame() {
                 cell.dataset.r = r;
                 cell.dataset.c = c;
 
-                if (boardState[r][c]) {
-                    const stone = document.createElement('div');
-                    stone.className = `stone ${boardState[r][c]}`;
-                    cell.appendChild(stone);
-                }
+                // Create a stone element that is hidden by default
+                // This allows us to recycle the DOM element
+                const stone = document.createElement('div');
+                stone.className = 'stone hidden'; // hidden class doesn't exist in CSS but we use style
+                stone.style.display = 'none';
+                cell.appendChild(stone);
 
-                cell.addEventListener('click', () => makeMove(r, c));
                 boardEl.appendChild(cell);
             }
         }
+    }
+
+    function resetGame() {
+        boardState = Array(7).fill().map(() => Array(7).fill(null));
+        currentPlayer = 'black';
+        if (playerInfo) playerInfo.innerText = "שחור";
+        updateBoard();
+    }
+
+    // Renamed from renderBoard to indicate it updates existing DOM
+    function updateBoard() {
+        const cells = boardEl.children;
+        // Optimization: iterate directly without re-querying or rebuilding
+        // Assuming 49 cells in order
+        let i = 0;
+        for (let r = 0; r < 7; r++) {
+            for (let c = 0; c < 7; c++) {
+                const cell = cells[i++];
+                const stone = cell.firstElementChild;
+
+                if (boardState[r][c]) {
+                    stone.className = `stone ${boardState[r][c]}`;
+                    stone.style.display = 'block';
+                } else {
+                    stone.className = 'stone';
+                    stone.style.display = 'none';
+                }
+            }
+        }
+    }
+
+    function handleBoardClick(e) {
+        const cell = e.target.closest('.cell');
+        if (!cell) return;
+
+        const r = parseInt(cell.dataset.r);
+        const c = parseInt(cell.dataset.c);
+        makeMove(r, c);
     }
 
     function makeMove(r, c) {
@@ -182,7 +219,7 @@ function setupGoGame() {
         currentPlayer = opponent;
         if (playerInfo) playerInfo.innerText = currentPlayer === 'black' ? "שחור" : "לבן";
 
-        renderBoard();
+        updateBoard();
 
         // Simple AI response
         if (currentPlayer === 'white') {
@@ -216,15 +253,12 @@ function setupGoGame() {
             if (!isSuicide) {
                 // Execute move
                 // Note: calling makeMove again would trigger recursion, so we manually do it or refactor.
-                // Refactoring makeMove to split logic would be cleaner, but for now:
-                // We just call the logic block directly or simulate click?
-                // Let's copy logic to keep safe.
                 boardState[move.r][move.c] = 'white';
                 captured.forEach(pos => boardState[pos.r][pos.c] = null);
 
                 currentPlayer = 'black';
                 if (playerInfo) playerInfo.innerText = "שחור";
-                renderBoard();
+                updateBoard();
                 return;
             } else {
                 moves.splice(idx, 1);

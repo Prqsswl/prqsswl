@@ -125,16 +125,12 @@ function setupGoGame() {
         if (event.target == modal) modal.style.display = "none";
     }
 
+    // Initialize the DOM structure once
+    initBoardDOM();
+
     resetBtn.onclick = initBoard;
 
-    function initBoard() {
-        boardState = Array(7).fill().map(() => Array(7).fill(null));
-        currentPlayer = 'black';
-        if (playerInfo) playerInfo.innerText = "שחור";
-        renderBoard();
-    }
-
-    function renderBoard() {
+    function initBoardDOM() {
         boardEl.innerHTML = '';
         for (let r = 0; r < 7; r++) {
             for (let c = 0; c < 7; c++) {
@@ -143,14 +139,48 @@ function setupGoGame() {
                 cell.dataset.r = r;
                 cell.dataset.c = c;
 
-                if (boardState[r][c]) {
-                    const stone = document.createElement('div');
-                    stone.className = `stone ${boardState[r][c]}`;
-                    cell.appendChild(stone);
-                }
+                // Create stone element once (DOM recycling)
+                const stone = document.createElement('div');
+                stone.className = 'stone';
+                stone.style.display = 'none'; // Hidden by default
+                cell.appendChild(stone);
 
-                cell.addEventListener('click', () => makeMove(r, c));
                 boardEl.appendChild(cell);
+            }
+        }
+        // Event Delegation: One listener for the entire board
+        boardEl.addEventListener('click', (e) => {
+            const cell = e.target.closest('.cell');
+            if (!cell) return;
+            const r = parseInt(cell.dataset.r);
+            const c = parseInt(cell.dataset.c);
+            makeMove(r, c);
+        });
+    }
+
+    function initBoard() {
+        boardState = Array(7).fill().map(() => Array(7).fill(null));
+        currentPlayer = 'black';
+        if (playerInfo) playerInfo.innerText = "שחור";
+        updateBoard();
+    }
+
+    function updateBoard() {
+        // Optimized: Only update stone visibility and classes
+        const cells = boardEl.children;
+        for (let r = 0; r < 7; r++) {
+            for (let c = 0; c < 7; c++) {
+                const cell = cells[r * 7 + c];
+                const stone = cell.firstElementChild;
+                const val = boardState[r][c];
+
+                if (val) {
+                    stone.className = `stone ${val}`;
+                    stone.style.display = ''; // Show
+                } else {
+                    stone.className = 'stone';
+                    stone.style.display = 'none'; // Hide
+                }
             }
         }
     }
@@ -182,7 +212,7 @@ function setupGoGame() {
         currentPlayer = opponent;
         if (playerInfo) playerInfo.innerText = currentPlayer === 'black' ? "שחור" : "לבן";
 
-        renderBoard();
+        updateBoard();
 
         // Simple AI response
         if (currentPlayer === 'white') {
@@ -224,7 +254,7 @@ function setupGoGame() {
 
                 currentPlayer = 'black';
                 if (playerInfo) playerInfo.innerText = "שחור";
-                renderBoard();
+                updateBoard();
                 return;
             } else {
                 moves.splice(idx, 1);

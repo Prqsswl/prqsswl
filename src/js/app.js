@@ -131,11 +131,19 @@ function setupGoGame() {
         boardState = Array(7).fill().map(() => Array(7).fill(null));
         currentPlayer = 'black';
         if (playerInfo) playerInfo.innerText = "שחור";
-        renderBoard();
+
+        // Ensure board structure exists (Optimization: Persistent DOM)
+        if (boardEl.children.length === 0) {
+             createBoardStructure();
+        }
+        updateBoardVisuals();
     }
 
-    function renderBoard() {
+    function createBoardStructure() {
         boardEl.innerHTML = '';
+        // Event Delegation on container
+        boardEl.addEventListener('click', handleBoardClick);
+
         for (let r = 0; r < 7; r++) {
             for (let c = 0; c < 7; c++) {
                 const cell = document.createElement('div');
@@ -143,14 +151,49 @@ function setupGoGame() {
                 cell.dataset.r = r;
                 cell.dataset.c = c;
 
-                if (boardState[r][c]) {
-                    const stone = document.createElement('div');
-                    stone.className = `stone ${boardState[r][c]}`;
-                    cell.appendChild(stone);
-                }
+                // Create a persistent stone element
+                const stone = document.createElement('div');
+                stone.className = 'stone';
+                // Hide initially
+                stone.style.display = 'none';
+                cell.appendChild(stone);
 
-                cell.addEventListener('click', () => makeMove(r, c));
                 boardEl.appendChild(cell);
+            }
+        }
+    }
+
+    function handleBoardClick(e) {
+        // Find closest cell
+        const cell = e.target.closest('.cell');
+        if (!cell) return;
+
+        const r = parseInt(cell.dataset.r);
+        const c = parseInt(cell.dataset.c);
+        makeMove(r, c);
+    }
+
+    function updateBoardVisuals() {
+         const cells = boardEl.children;
+         // Loop order in createBoardStructure was r then c, so index = r * 7 + c
+
+         for (let r = 0; r < 7; r++) {
+            for (let c = 0; c < 7; c++) {
+                const index = r * 7 + c;
+                // Safety check
+                if (index >= cells.length) break;
+
+                const cell = cells[index];
+                const stone = cell.firstElementChild;
+                const color = boardState[r][c];
+
+                if (color) {
+                    stone.className = `stone ${color}`;
+                    stone.style.display = 'block';
+                } else {
+                    stone.className = 'stone';
+                    stone.style.display = 'none';
+                }
             }
         }
     }
@@ -182,7 +225,7 @@ function setupGoGame() {
         currentPlayer = opponent;
         if (playerInfo) playerInfo.innerText = currentPlayer === 'black' ? "שחור" : "לבן";
 
-        renderBoard();
+        updateBoardVisuals();
 
         // Simple AI response
         if (currentPlayer === 'white') {
@@ -224,7 +267,7 @@ function setupGoGame() {
 
                 currentPlayer = 'black';
                 if (playerInfo) playerInfo.innerText = "שחור";
-                renderBoard();
+                updateBoardVisuals();
                 return;
             } else {
                 moves.splice(idx, 1);

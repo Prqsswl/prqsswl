@@ -514,4 +514,4 @@ footer {
     nav a { display: none; } /* Simplified for mobile */
     nav .game-btn { display: inline-block; }
     h1 { font-size: 2.5rem; }
-}
+}.stone.hidden { display: none; }

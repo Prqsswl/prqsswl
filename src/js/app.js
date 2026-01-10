@@ -131,11 +131,25 @@ function setupGoGame() {
         boardState = Array(7).fill().map(() => Array(7).fill(null));
         currentPlayer = 'black';
         if (playerInfo) playerInfo.innerText = "שחור";
+
+        // Optimization: Create DOM structure once
+        if (boardEl.childElementCount === 0) {
+            createBoardDOM();
+        }
         renderBoard();
     }
 
-    function renderBoard() {
+    function createBoardDOM() {
         boardEl.innerHTML = '';
+        // Event delegation: One listener for the whole board
+        boardEl.addEventListener('click', (e) => {
+            const cell = e.target.closest('.cell');
+            if (!cell) return;
+            const r = parseInt(cell.dataset.r);
+            const c = parseInt(cell.dataset.c);
+            makeMove(r, c);
+        });
+
         for (let r = 0; r < 7; r++) {
             for (let c = 0; c < 7; c++) {
                 const cell = document.createElement('div');
@@ -143,14 +157,34 @@ function setupGoGame() {
                 cell.dataset.r = r;
                 cell.dataset.c = c;
 
-                if (boardState[r][c]) {
-                    const stone = document.createElement('div');
-                    stone.className = `stone ${boardState[r][c]}`;
-                    cell.appendChild(stone);
-                }
+                // Persistent stone element
+                const stone = document.createElement('div');
+                stone.className = 'stone hidden'; // hidden by default
+                cell.appendChild(stone);
 
-                cell.addEventListener('click', () => makeMove(r, c));
                 boardEl.appendChild(cell);
+            }
+        }
+    }
+
+    function renderBoard() {
+        // Optimization: Update classes instead of rebuilding DOM
+        const cells = boardEl.children;
+        // cells is a live HTMLCollection, but we can iterate it.
+        // Logic assumes cells are in order 0..48. They are appended in order.
+        let i = 0;
+        for (let r = 0; r < 7; r++) {
+            for (let c = 0; c < 7; c++) {
+                const cell = cells[i++];
+                const stone = cell.firstElementChild;
+                const state = boardState[r][c];
+
+                // Toggle visibility/color
+                if (state) {
+                    stone.className = `stone ${state}`;
+                } else {
+                    stone.className = 'stone hidden';
+                }
             }
         }
     }

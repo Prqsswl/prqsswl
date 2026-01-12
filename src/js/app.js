@@ -131,10 +131,15 @@ function setupGoGame() {
         boardState = Array(7).fill().map(() => Array(7).fill(null));
         currentPlayer = 'black';
         if (playerInfo) playerInfo.innerText = "שחור";
+
+        // Optimization: Create DOM grid only once
+        if (boardEl.childElementCount === 0) {
+            createBoardGrid();
+        }
         renderBoard();
     }
 
-    function renderBoard() {
+    function createBoardGrid() {
         boardEl.innerHTML = '';
         for (let r = 0; r < 7; r++) {
             for (let c = 0; c < 7; c++) {
@@ -143,14 +148,42 @@ function setupGoGame() {
                 cell.dataset.r = r;
                 cell.dataset.c = c;
 
-                if (boardState[r][c]) {
-                    const stone = document.createElement('div');
-                    stone.className = `stone ${boardState[r][c]}`;
-                    cell.appendChild(stone);
-                }
+                // Pre-create stone element
+                const stone = document.createElement('div');
+                stone.className = 'stone';
+                stone.style.display = 'none';
+                cell.appendChild(stone);
 
-                cell.addEventListener('click', () => makeMove(r, c));
                 boardEl.appendChild(cell);
+            }
+        }
+        // Event delegation
+        boardEl.addEventListener('click', handleBoardClick);
+    }
+
+    function handleBoardClick(e) {
+        const cell = e.target.closest('.cell');
+        if (!cell) return;
+        const r = parseInt(cell.dataset.r);
+        const c = parseInt(cell.dataset.c);
+        makeMove(r, c);
+    }
+
+    function renderBoard() {
+        // Optimization: Recycle DOM elements
+        const cells = boardEl.children;
+        for (let r = 0; r < 7; r++) {
+            for (let c = 0; c < 7; c++) {
+                const index = r * 7 + c;
+                const cell = cells[index];
+                const stone = cell.firstElementChild;
+
+                if (boardState[r][c]) {
+                    stone.className = `stone ${boardState[r][c]}`;
+                    stone.style.display = 'block';
+                } else {
+                    stone.style.display = 'none';
+                }
             }
         }
     }

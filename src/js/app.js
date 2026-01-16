@@ -114,6 +114,7 @@ function setupGoGame() {
 
     let boardState = []; // 7x7 board
     let currentPlayer = 'black';
+    let isBoardCreated = false;
 
     // Open/Close Modal
     btn.onclick = () => {
@@ -127,30 +128,74 @@ function setupGoGame() {
 
     resetBtn.onclick = initBoard;
 
+    // Event Delegation for the board
+    boardEl.addEventListener('click', (e) => {
+        const cell = e.target.closest('.cell');
+        if (!cell) return;
+
+        const r = parseInt(cell.dataset.r);
+        const c = parseInt(cell.dataset.c);
+
+        makeMove(r, c);
+    });
+
     function initBoard() {
         boardState = Array(7).fill().map(() => Array(7).fill(null));
         currentPlayer = 'black';
         if (playerInfo) playerInfo.innerText = "שחור";
-        renderBoard();
+
+        if (!isBoardCreated) {
+            createBoardGrid();
+            isBoardCreated = true;
+        }
+        updateBoardView();
     }
 
-    function renderBoard() {
+    // Optimization: Create grid once
+    function createBoardGrid() {
         boardEl.innerHTML = '';
+        const fragment = document.createDocumentFragment();
+
         for (let r = 0; r < 7; r++) {
             for (let c = 0; c < 7; c++) {
                 const cell = document.createElement('div');
                 cell.className = 'cell';
                 cell.dataset.r = r;
                 cell.dataset.c = c;
+                fragment.appendChild(cell);
+            }
+        }
+        boardEl.appendChild(fragment);
+    }
 
-                if (boardState[r][c]) {
+    // Optimization: Update classes instead of recreating DOM
+    function updateBoardView() {
+        const cells = boardEl.children;
+        // Safety check if board wasn't created yet (shouldn't happen with initBoard logic)
+        if (cells.length !== 49) return;
+
+        for (let i = 0; i < 49; i++) {
+            const r = Math.floor(i / 7);
+            const c = i % 7;
+            const cell = cells[i];
+            const state = boardState[r][c];
+
+            const existingStone = cell.firstElementChild;
+
+            if (state) {
+                if (existingStone) {
+                    if (!existingStone.classList.contains(state)) {
+                        existingStone.className = `stone ${state}`;
+                    }
+                } else {
                     const stone = document.createElement('div');
-                    stone.className = `stone ${boardState[r][c]}`;
+                    stone.className = `stone ${state}`;
                     cell.appendChild(stone);
                 }
-
-                cell.addEventListener('click', () => makeMove(r, c));
-                boardEl.appendChild(cell);
+            } else {
+                if (existingStone) {
+                    existingStone.remove();
+                }
             }
         }
     }
@@ -182,7 +227,7 @@ function setupGoGame() {
         currentPlayer = opponent;
         if (playerInfo) playerInfo.innerText = currentPlayer === 'black' ? "שחור" : "לבן";
 
-        renderBoard();
+        updateBoardView();
 
         // Simple AI response
         if (currentPlayer === 'white') {
@@ -215,16 +260,12 @@ function setupGoGame() {
 
             if (!isSuicide) {
                 // Execute move
-                // Note: calling makeMove again would trigger recursion, so we manually do it or refactor.
-                // Refactoring makeMove to split logic would be cleaner, but for now:
-                // We just call the logic block directly or simulate click?
-                // Let's copy logic to keep safe.
                 boardState[move.r][move.c] = 'white';
                 captured.forEach(pos => boardState[pos.r][pos.c] = null);
 
                 currentPlayer = 'black';
                 if (playerInfo) playerInfo.innerText = "שחור";
-                renderBoard();
+                updateBoardView();
                 return;
             } else {
                 moves.splice(idx, 1);

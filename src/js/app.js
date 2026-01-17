@@ -127,30 +127,56 @@ function setupGoGame() {
 
     resetBtn.onclick = initBoard;
 
+    // Performance: Event delegation
+    boardEl.addEventListener('click', (e) => {
+        const cell = e.target.closest('.cell');
+        if (!cell) return;
+        const r = parseInt(cell.dataset.r);
+        const c = parseInt(cell.dataset.c);
+        makeMove(r, c);
+    });
+
     function initBoard() {
         boardState = Array(7).fill().map(() => Array(7).fill(null));
         currentPlayer = 'black';
         if (playerInfo) playerInfo.innerText = "שחור";
-        renderBoard();
+
+        // Performance: Create grid once, update view subsequently
+        createBoardGrid();
+        updateBoardView();
     }
 
-    function renderBoard() {
-        boardEl.innerHTML = '';
+    function createBoardGrid() {
+        if (boardEl.children.length > 0) return;
+
+        const fragment = document.createDocumentFragment();
         for (let r = 0; r < 7; r++) {
             for (let c = 0; c < 7; c++) {
                 const cell = document.createElement('div');
                 cell.className = 'cell';
                 cell.dataset.r = r;
                 cell.dataset.c = c;
+                fragment.appendChild(cell);
+            }
+        }
+        boardEl.appendChild(fragment);
+    }
 
-                if (boardState[r][c]) {
+    function updateBoardView() {
+        // Performance: Direct DOM update instead of full rebuild
+        const cells = boardEl.children;
+        for (let r = 0; r < 7; r++) {
+            for (let c = 0; c < 7; c++) {
+                const index = r * 7 + c;
+                const cell = cells[index];
+                const state = boardState[r][c];
+
+                cell.innerHTML = '';
+                if (state) {
                     const stone = document.createElement('div');
-                    stone.className = `stone ${boardState[r][c]}`;
+                    stone.className = `stone ${state}`;
                     cell.appendChild(stone);
                 }
-
-                cell.addEventListener('click', () => makeMove(r, c));
-                boardEl.appendChild(cell);
             }
         }
     }
@@ -182,7 +208,7 @@ function setupGoGame() {
         currentPlayer = opponent;
         if (playerInfo) playerInfo.innerText = currentPlayer === 'black' ? "שחור" : "לבן";
 
-        renderBoard();
+        updateBoardView();
 
         // Simple AI response
         if (currentPlayer === 'white') {
@@ -224,7 +250,7 @@ function setupGoGame() {
 
                 currentPlayer = 'black';
                 if (playerInfo) playerInfo.innerText = "שחור";
-                renderBoard();
+                updateBoardView();
                 return;
             } else {
                 moves.splice(idx, 1);

@@ -18,6 +18,8 @@ document.addEventListener('DOMContentLoaded', () => {
 function renderTimeline() {
     const container = document.getElementById('timeline-render');
     if (!container) return;
+    // Bolt: Use DocumentFragment to batch DOM insertions
+    const fragment = document.createDocumentFragment();
     siteData.timeline.forEach((item, index) => {
         const div = document.createElement('div');
         div.className = 'timeline-item';
@@ -26,13 +28,15 @@ function renderTimeline() {
             <h3 class="timeline-title">${item.title}</h3>
             <p>${item.description}</p>
         `;
-        container.appendChild(div);
+        fragment.appendChild(div);
     });
+    container.appendChild(fragment);
 }
 
 function renderCharacters() {
     const container = document.getElementById('characters-render');
     if (!container) return;
+    const fragment = document.createDocumentFragment();
     siteData.characters.forEach(char => {
         const div = document.createElement('div');
         div.className = 'char-card';
@@ -44,8 +48,9 @@ function renderCharacters() {
                 <p>${char.description}</p>
             </div>
         `;
-        container.appendChild(div);
+        fragment.appendChild(div);
     });
+    container.appendChild(fragment);
 }
 
 function renderTheory() {
@@ -62,6 +67,7 @@ function renderTheory() {
 function renderChapters() {
     const container = document.getElementById('chapters-render');
     if (!container) return;
+    const fragment = document.createDocumentFragment();
     siteData.chapters.forEach((chapter, index) => {
         const div = document.createElement('div');
         div.className = 'chapter-item';
@@ -69,8 +75,9 @@ function renderChapters() {
             <div class="chapter-title">${chapter.title}</div>
             <p>${chapter.content}</p>
         `;
-        container.appendChild(div);
+        fragment.appendChild(div);
     });
+    container.appendChild(fragment);
 }
 
 function renderPrompt() {
@@ -136,6 +143,7 @@ function setupGoGame() {
 
     function renderBoard() {
         boardEl.innerHTML = '';
+        const fragment = document.createDocumentFragment();
         for (let r = 0; r < 7; r++) {
             for (let c = 0; c < 7; c++) {
                 const cell = document.createElement('div');
@@ -150,9 +158,10 @@ function setupGoGame() {
                 }
 
                 cell.addEventListener('click', () => makeMove(r, c));
-                boardEl.appendChild(cell);
+                fragment.appendChild(cell);
             }
         }
+        boardEl.appendChild(fragment);
     }
 
     function makeMove(r, c) {

@@ -135,7 +135,10 @@ function setupGoGame() {
     }
 
     function renderBoard() {
+        // Optimization: Use DocumentFragment to batch DOM appends
+        // Reduces reflows from 49 to 1 per render
         boardEl.innerHTML = '';
+        const fragment = document.createDocumentFragment();
         for (let r = 0; r < 7; r++) {
             for (let c = 0; c < 7; c++) {
                 const cell = document.createElement('div');
@@ -150,9 +153,10 @@ function setupGoGame() {
                 }
 
                 cell.addEventListener('click', () => makeMove(r, c));
-                boardEl.appendChild(cell);
+                fragment.appendChild(cell);
             }
         }
+        boardEl.appendChild(fragment);
     }
 
     function makeMove(r, c) {
